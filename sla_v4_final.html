@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SLA Prioritization Rules v4 — LOGage 2026 Round 3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0d1117;color:#e6edf3;padding:28px 18px 60px;font-size:12px}
+
+.hd{text-align:center;margin-bottom:30px}
+.hd h1{font-size:16px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#fff}
+.hd p{font-size:11px;color:#6e7681;margin-top:5px}
+
+.sec-title{
+  font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:#6e7681;border-top:1px solid #21262d;padding-top:10px;margin:24px 0 12px;
+  text-align:center;
+}
+
+/* GEO STRIP */
+.geo-strip{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;
+  max-width:1160px;margin:0 auto 10px;
+}
+.geo-card{border-radius:6px;padding:10px 12px;text-align:center;border:1px solid}
+.geo-card .region{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.geo-card .node{font-size:11px;font-weight:700;margin-bottom:3px}
+.geo-card .sla{font-size:10px;opacity:.8}
+.gc-mp{background:#0d1f3c;border-color:#1f6feb;color:#79c0ff}
+.gc-vl{background:#1c1400;border-color:#9e6a03;color:#e3b341}
+.gc-bx{background:#0b2016;border-color:#238636;color:#56d364}
+.gc-fm{background:#1a0f2e;border-color:#6e40c9;color:#bc8cff}
+
+/* ROUTING BOX */
+.phase0{max-width:1160px;margin:0 auto}
+.routing-box{background:#111827;border:1px solid #21262d;border-radius:8px;padding:16px 20px;margin-bottom:10px}
+.rb-title{font-size:11px;font-weight:700;color:#58a6ff;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px}
+.rb-grid{display:grid;grid-template-columns:1fr 1px 1fr;gap:16px}
+.rb-div{background:#21262d}
+.rb-col-title{font-size:10px;font-weight:700;color:#8b949e;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.rb-item{display:flex;gap:7px;align-items:flex-start;margin-bottom:5px;line-height:1.55}
+.rnum{font-size:10px;font-weight:700;color:#58a6ff;background:#0c2d6b;border:1px solid #1f6feb;border-radius:3px;padding:1px 5px;flex-shrink:0;margin-top:2px}
+
+/* TAGS */
+.t{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.tb{background:#0c2d6b;color:#79c0ff;border:1px solid #1f6feb}
+.tg{background:#0b3d1e;color:#56d364;border:1px solid #238636}
+.ty{background:#2d1d00;color:#e3b341;border:1px solid #9e6a03}
+.tp{background:#2a1b4e;color:#bc8cff;border:1px solid #6e40c9}
+.tr{background:#3d0c0c;color:#ff7b72;border:1px solid #f85149}
+.tw{background:#161b22;color:#8b949e;border:1px solid #30363d}
+.to{background:#2d1800;color:#e08e45;border:1px solid #b76f1a}
+.tc{background:#0c2d2d;color:#56d4d4;border:1px solid #1f9e9e}
+
+/* 4-COL WAREHOUSE */
+.wh-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:1160px;margin:0 auto}
+.wh-col{display:flex;flex-direction:column;border-radius:8px;overflow:hidden;border:1px solid}
+.wh-mp{border-color:#1f6feb}
+.wh-bx{border-color:#238636}
+.wh-vl{border-color:#9e6a03}
+.wh-fm{border-color:#6e40c9}
+
+.wh-hd{padding:10px 12px;text-align:center;font-weight:700;font-size:12px}
+.wh-mp .wh-hd{background:#0d1f3c;color:#79c0ff}
+.wh-bx .wh-hd{background:#0b2016;color:#56d364}
+.wh-vl .wh-hd{background:#1c1400;color:#e3b341}
+.wh-fm .wh-hd{background:#1a0f2e;color:#bc8cff}
+.wh-hd .sub{font-size:10px;font-weight:400;opacity:.7;margin-top:2px}
+
+.wh-sec{padding:9px 11px;border-top:1px solid #21262d;font-size:11px;line-height:1.6}
+.wh-mp .wh-sec{background:#0a1628}
+.wh-bx .wh-sec{background:#0a1a0f}
+.wh-vl .wh-sec{background:#161005}
+.wh-fm .wh-sec{background:#120d1e}
+
+.wh-sec-title{font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #21262d}
+.wh-mp .wh-sec-title{color:#58a6ff}
+.wh-bx .wh-sec-title{color:#3fb950}
+.wh-vl .wh-sec-title{color:#d29922}
+.wh-fm .wh-sec-title{color:#bc8cff}
+
+.li{display:flex;gap:6px;align-items:flex-start;margin-bottom:4px}
+.li:last-child{margin-bottom:0}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.db{background:#58a6ff}.dg{background:#3fb950}.dy{background:#d29922}.dp{background:#bc8cff}
+.dr{background:#f85149}.dw{background:#8b949e}.do{background:#e08e45}.dc{background:#56d4d4}
+
+/* MEGA SALE ALERT PANEL */
+.mega-wrap{max-width:1160px;margin:0 auto}
+.mega-box{background:#111827;border:1px solid #21262d;border-radius:8px;padding:16px 20px;margin-bottom:10px}
+.mega-title{font-size:11px;font-weight:700;color:#e08e45;letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px}
+.mega-grid{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:16px}
+.mega-div{background:#21262d}
+.mega-col-title{font-size:10px;font-weight:700;color:#8b949e;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.mega-item{display:flex;gap:7px;align-items:flex-start;margin-bottom:5px;font-size:11px;line-height:1.55}
+.mstep{font-size:10px;font-weight:700;color:#e08e45;background:#2d1800;border:1px solid #b76f1a;border-radius:3px;padding:1px 5px;flex-shrink:0;margin-top:2px;white-space:nowrap}
+
+/* STOCK STATUS */
+.status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:1160px;margin:0 auto}
+.status-col{border-radius:8px;overflow:hidden;border:1px solid #21262d}
+.status-hd{padding:8px 12px;text-align:center;font-weight:700;font-size:12px}
+.s-green .status-hd{background:#0b3d1e;color:#56d364;border-bottom:2px solid #238636}
+.s-yellow .status-hd{background:#2d1d00;color:#e3b341;border-bottom:2px solid #9e6a03}
+.s-orange .status-hd{background:#2d1500;color:#e08e45;border-bottom:2px solid #b76f1a}
+.s-red .status-hd{background:#3d0c0c;color:#ff7b72;border-bottom:2px solid #f85149}
+.status-body{padding:10px 12px}
+.status-sub{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px;margin-top:8px;padding-top:6px;border-top:1px solid #21262d}
+.s-green .status-sub{color:#3fb950}
+.s-yellow .status-sub{color:#d29922}
+.s-orange .status-sub{color:#e08e45}
+.s-red .status-sub{color:#f85149}
+.status-body .li{font-size:11px}
+
+/* PRIORITY */
+.pri-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:1160px;margin:0 auto}
+.pri-col{background:#111827;border:1px solid #21262d;border-radius:8px;padding:12px}
+.pri-col-title{font-size:11px;font-weight:700;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #21262d}
+.pri-mp .pri-col-title{color:#58a6ff}
+.pri-bx .pri-col-title{color:#3fb950}
+.pri-vl .pri-col-title{color:#d29922}
+.pri-fm .pri-col-title{color:#bc8cff}
+.pri-item{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px;font-size:11px;line-height:1.55}
+.pnum{font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.pn-mp{background:#0c2d6b;color:#79c0ff}
+.pn-bx{background:#0b3d1e;color:#56d364}
+.pn-vl{background:#2d1d00;color:#e3b341}
+.pn-fm{background:#2a1b4e;color:#bc8cff}
+
+/* ESCALATION */
+.esc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:1160px;margin:0 auto}
+.esc-card{background:#110808;border:1px solid #3d1a1a;border-radius:8px;padding:12px}
+.esc-card-title{font-size:10px;font-weight:700;color:#ff7b72;letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px}
+.esc-item{display:flex;gap:6px;align-items:flex-start;font-size:11px;line-height:1.55;margin-bottom:5px}
+.lbadge{font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;background:#3d1a1a;color:#ff7b72;border:1px solid #f85149;flex-shrink:0;margin-top:2px}
+
+/* 3PL NOTE BOX */
+.note-box{
+  max-width:1160px;margin:0 auto 10px;
+  background:#111827;border:1px solid #21262d;border-left:3px solid #56d4d4;
+  border-radius:6px;padding:12px 16px;font-size:11px;line-height:1.7;color:#c9d1d9;
+}
+.note-box strong{color:#56d4d4}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <h1>SLA Prioritization Rules — Full Framework v4</h1>
+  <p>LOGage 2026 · Round 3 · ASIAvina Omni-Channel · 4 Fulfillment Nodes (My Phuoc B2B · Vinh Loc B2C · Boxme 3PL · FM Logistic DC)</p>
+</div>
+
+<!-- ══════════════════════════
+     3PL RATIONALE NOTE
+     ══════════════════════════ -->
+<div class="note-box">
+  <strong>3PL Node Rationale:</strong>
+  The former Dark Store District 10 is now operated by <strong>Boxme — Tan Binh FC</strong>, and the former FBS Shopee node in the North is now operated by <strong>FM Logistic DC</strong>.
+  Both are third-party logistics providers that store and fulfill B2C orders on behalf of ASIAvina.
+  This transition <strong>reduces operational management burden</strong> for the company, <strong>mitigates fulfillment risk</strong>,
+  and <strong>removes the single-platform dependency</strong> on Shopee/Lazada — allowing ASIAvina to accept B2C orders from any e-commerce channel (Shopee, Lazada, Tiki, TikTok Shop, website...) through these 3PL nodes.
+</div>
+
+<!-- ══════════════════════════
+     PHASE 0 — GEO & ROUTING
+     ══════════════════════════ -->
+<div class="sec-title">Phase 0 — Geographic Coverage & Order Routing (OMS)</div>
+
+<div class="geo-strip">
+  <div class="geo-card gc-mp">
+    <div class="region">🏭 My Phuoc WH</div>
+    <div class="node">B2B — Nationwide</div>
+    <div class="sla">SLA: per PO delivery date</div>
+    <div class="sla" style="margin-top:3px;font-size:9.5px">Modern Trade · Distributor · Large Trad. Trade</div>
+  </div>
+  <div class="geo-card gc-bx">
+    <div class="region">🟢 Boxme — Tan Binh FC</div>
+    <div class="node">B2C — HCMC Inner City</div>
+    <div class="sla">SLA: <strong>2–4 hours</strong></div>
+    <div class="sla" style="margin-top:3px;font-size:9.5px">3PL · Handles overflow from Vinh Loc · All e-com platforms</div>
+  </div>
+  <div class="geo-card gc-vl">
+    <div class="region">🟡 Vinh Loc WH</div>
+    <div class="node">B2C — HCMC + MRD + SCC</div>
+    <div class="sla">HCMC: <strong>2–4h</strong> · MRD/SCC: <strong>1–2 days</strong></div>
+    <div class="sla" style="margin-top:3px;font-size:9.5px">Own warehouse · Mekong + South Central Coast</div>
+  </div>
+  <div class="geo-card gc-fm">
+    <div class="region">🟣 FM Logistic DC</div>
+    <div class="node">B2C — North Central + Northern</div>
+    <div class="sla">SLA: per carrier commitment</div>
+    <div class="sla" style="margin-top:3px;font-size:9.5px">3PL · All e-com platforms · Replaces FBS dependency</div>
+  </div>
+  <div class="geo-card" style="background:#111;border-color:#21262d;color:#8b949e">
+    <div class="region" style="color:#6e7681">📍 B2B Threshold</div>
+    <div style="font-size:13px;font-weight:700;color:#e6edf3;margin:4px 0">&gt; 22.58 CBM</div>
+    <div style="font-size:10px">or &gt; 419.8 pcs</div>
+    <div style="font-size:10px;margin-top:4px">→ Classify B2B → My Phuoc · 80th percentile</div>
+  </div>
+</div>
+
+<div class="phase0">
+  <div class="routing-box">
+    <div class="rb-title">🔀 Order Classification & Routing Decision Tree</div>
+    <div class="rb-grid">
+      <div>
+        <div class="rb-col-title">Case A — Existing Customer (in system)</div>
+        <div class="rb-item"><span class="rnum">1</span><span>OMS looks up <strong>B2B / B2C Customer Master</strong></span></div>
+        <div class="rb-item"><span class="rnum">2a</span><span>If <span class="t tb">B2B</span> → route to <strong>My Phuoc WH</strong> — SLA per PO date</span></div>
+        <div class="rb-item"><span class="rnum">2b</span><span>If <span class="t tg">B2C</span> in Boxme customer list → <strong>Boxme Tan Binh FC</strong> — SLA 2–4h</span></div>
+        <div class="rb-item"><span class="rnum">2c</span><span>If <span class="t ty">B2C</span> under Vinh Loc coverage (HCMC + MRD + SCC) → <strong>Vinh Loc WH</strong></span></div>
+        <div class="rb-item"><span class="rnum">2d</span><span>If <span class="t tp">B2C</span> in North Central / Northern → <strong>FM Logistic DC</strong></span></div>
+      </div>
+      <div class="rb-div"></div>
+      <div>
+        <div class="rb-col-title">Case B — New Customer (not yet in system)</div>
+        <div class="rb-item"><span class="rnum">1</span><span>Compare vs 80th percentile: <strong>&gt;22.58 CBM or &gt;419.8 pcs</strong></span></div>
+        <div class="rb-item"><span class="rnum">2a</span><span>Above threshold → <span class="t tb">B2B</span> → Update master → My Phuoc</span></div>
+        <div class="rb-item"><span class="rnum">2b</span><span>Below threshold + HCMC address → Geo-check to Boxme & Vinh Loc</span></div>
+        <div class="rb-item"><span class="rnum">2c</span><span>Vinh Loc can deliver in 2–4h → assign Vinh Loc. If not → Boxme Tan Binh covers</span></div>
+        <div class="rb-item"><span class="rnum">2d</span><span>MRD / South Central address → Vinh Loc (1–2 days). North / North Central → FM Logistic DC</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     PHASE 1 — WAREHOUSE OPS
+     ══════════════════════════ -->
+<div class="sec-title">Phase 1 — Warehouse Order Processing (per node)</div>
+
+<div class="wh-grid">
+
+  <!-- MY PHUOC -->
+  <div class="wh-col wh-mp">
+    <div class="wh-hd">🏭 MY PHUOC WH
+      <div class="sub">B2B · Own WH · Pallet-first</div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">📦 Order Profile</div>
+      <div class="li"><div class="dot db"></div><div>Avg <strong>9.17 CBM / 148 pcs</strong> per order</div></div>
+      <div class="li"><div class="dot db"></div><div>2.58 SKUs/order — few SKUs, high qty</div></div>
+      <div class="li"><div class="dot db"></div><div><span class="t tb">94.45%</span> Pallet · <span class="t tw">5.55%</span> Carton</div></div>
+      <div class="li"><div class="dot db"></div><div>Modern Trade · Distributors · Large B2B</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">⏱ SLA Rule</div>
+      <div class="li"><div class="dot db"></div><div>Deliver per <strong>PO date</strong> — no hourly pressure</div></div>
+      <div class="li"><div class="dot dr"></div><div>⚠ Heavy trucks banned after <strong>10:00 AM</strong> inner city → dispatch before 9:30 AM</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">🔍 Picking Method</div>
+      <div class="li"><div class="dot db"></div><div><span class="t tb">Pallet / Total Picking</span></div></div>
+      <div class="li"><div class="dot db"></div><div>1 trip = 1 full pallet (18–48 pcs)</div></div>
+      <div class="li"><div class="dot db"></div><div>Forklift / Reach Truck · Zone A AX priority</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">📤 Post-Picking</div>
+      <div class="li"><div class="dot db"></div><div>B2B Staging → QC → Stretch wrap</div></div>
+      <div class="li"><div class="dot db"></div><div>Pallet + customer label → load heavy truck</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">👷 Staffing</div>
+      <div class="li"><div class="dot db"></div><div>Forklift ops · Dock workers · QC checkers</div></div>
+      <div class="li"><div class="dot do"></div><div>Mega Sale: +30–40% forklift from <strong>4 AM</strong></div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">🛡 Mega Sale Rule</div>
+      <div class="li"><div class="dot dc"></div><div><strong>B2B stock ring-fenced</strong> — not touched for B2C surge</div></div>
+      <div class="li"><div class="dot dc"></div><div>No stock transfer to B2C nodes from My Phuoc during peak</div></div>
+    </div>
+  </div>
+
+  <!-- BOXME -->
+  <div class="wh-col wh-bx">
+    <div class="wh-hd">🟢 BOXME — TAN BINH FC
+      <div class="sub">B2C 3PL · HCMC Inner City · 2–4h</div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">📦 Order Profile</div>
+      <div class="li"><div class="dot dg"></div><div>Avg <strong>1.60 CBM / 31 pcs</strong> per order</div></div>
+      <div class="li"><div class="dot dg"></div><div>4.51 SKUs/order · <span class="t tg">67.2%</span> Loose/carton</div></div>
+      <div class="li"><div class="dot dg"></div><div>HCMC customers Vinh Loc cannot serve in 2–4h</div></div>
+      <div class="li"><div class="dot dg"></div><div>Accepts all platforms: Shopee, Lazada, Tiki, TikTok Shop, website</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">⏱ SLA Rule</div>
+      <div class="li"><div class="dot dg"></div><div><strong>2–4h</strong> from order confirmation</div></div>
+      <div class="li"><div class="dot dg"></div><div>Wave cutoffs: 9 AM / 1 PM / 5 PM / 8 PM</div></div>
+      <div class="li"><div class="dot dr"></div><div>SLA miss → push ETA API update immediately</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">🔍 Picking Method</div>
+      <div class="li"><div class="dot dg"></div><div><span class="t tg">Batch Picking + Zone Routing</span></div></div>
+      <div class="li"><div class="dot dg"></div><div>15–30 orders/wave · Zone A→B→C, no backtrack</div></div>
+      <div class="li"><div class="dot dg"></div><div>Multi-compartment cart · loose units / cartons</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">📤 Post-Picking</div>
+      <div class="li"><div class="dot dg"></div><div>Sort by order → Pack individually → last-mile label</div></div>
+      <div class="li"><div class="dot dg"></div><div>Handover to rider → 2–4h delivery</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">👷 Staffing (3PL-managed)</div>
+      <div class="li"><div class="dot dg"></div><div>Boxme manages own zone pickers, sorters, packers</div></div>
+      <div class="li"><div class="dot do"></div><div>Mega Sale: ASIAvina pre-agrees surge capacity with Boxme <strong>5–7 days ahead</strong></div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">🛡 Stock Visibility Rule</div>
+      <div class="li"><div class="dot dr"></div><div>SKU stock → 0 at Boxme: <strong>hide listing only in HCMC inner city</strong> coverage zone</div></div>
+      <div class="li"><div class="dot dw"></div><div>Other regions (VL, FM) unaffected — listing stays live</div></div>
+    </div>
+  </div>
+
+  <!-- VINH LOC -->
+  <div class="wh-col wh-vl">
+    <div class="wh-hd">🟡 VINH LOC WH
+      <div class="sub">B2C · Own WH · HCMC + MRD + SCC</div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">📦 Order Profile</div>
+      <div class="li"><div class="dot dy"></div><div>Avg <strong>1.60 CBM / 31 pcs</strong> per order</div></div>
+      <div class="li"><div class="dot dy"></div><div>4.51 SKUs/order · <span class="t ty">67.2%</span> Loose/carton</div></div>
+      <div class="li"><div class="dot dy"></div><div>3 zones: HCMC (2–4h) · MRD · South Central Coast</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">⏱ SLA Rule</div>
+      <div class="li"><div class="dot dy"></div><div><strong>HCMC own customers:</strong> 2–4h · If unachievable → Boxme covers</div></div>
+      <div class="li"><div class="dot dy"></div><div><strong>MRD:</strong> 1–2 days · <strong>SCC:</strong> 1–2 days</div></div>
+      <div class="li"><div class="dot dr"></div><div>Delay risk → proactively update carrier ETA</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">🔍 Picking Method</div>
+      <div class="li"><div class="dot dy"></div><div><span class="t ty">Batch Picking + Zone Routing</span></div></div>
+      <div class="li"><div class="dot dy"></div><div>Wave release every 2–4h · Zone sequence picking</div></div>
+      <div class="li"><div class="dot dy"></div><div>Loose units / cartons — no pallet unit</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">📤 Post-Picking</div>
+      <div class="li"><div class="dot dy"></div><div>Sort by customer / province → Pack → carrier label</div></div>
+      <div class="li"><div class="dot dy"></div><div>Consolidate provincial orders → long-haul truck (MRD/SCC)</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">👷 Staffing</div>
+      <div class="li"><div class="dot dy"></div><div>Zone pickers 1–2/zone · Carrier coordinator</div></div>
+      <div class="li"><div class="dot do"></div><div>Mega Sale: ×2 pickers + night shift · Book 3PL 2 weeks ahead</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">🛡 Stock Visibility Rule</div>
+      <div class="li"><div class="dot dr"></div><div>SKU stock → 0 at Vinh Loc: <strong>hide listing only in VL coverage zone</strong> (HCMC-VL / MRD / SCC)</div></div>
+      <div class="li"><div class="dot dw"></div><div>Boxme & FM listings remain active — no nationwide hide</div></div>
+    </div>
+  </div>
+
+  <!-- FM LOGISTIC -->
+  <div class="wh-col wh-fm">
+    <div class="wh-hd">🟣 FM LOGISTIC DC
+      <div class="sub">B2C 3PL · North Central + Northern</div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">📦 Order Profile</div>
+      <div class="li"><div class="dot dp"></div><div>Avg <strong>1.60 CBM / 31 pcs</strong> per order</div></div>
+      <div class="li"><div class="dot dp"></div><div>Northern: 12.3% · North Central: 12.66% of total orders</div></div>
+      <div class="li"><div class="dot dp"></div><div>Too far from Vinh Loc — SLA unachievable from South</div></div>
+      <div class="li"><div class="dot dp"></div><div>All platforms: Shopee, Lazada, Tiki, TikTok Shop, website</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">⏱ SLA Rule</div>
+      <div class="li"><div class="dot dp"></div><div>SLA per FM Logistic carrier commitment (next-day / 2-day)</div></div>
+      <div class="li"><div class="dot dp"></div><div>ASIAvina ensures <strong>on-time inbound</strong> to FM DC only</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">🔍 Picking Method</div>
+      <div class="li"><div class="dot dp"></div><div><span class="t tp">Managed by FM Logistic</span></div></div>
+      <div class="li"><div class="dot dp"></div><div>ASIAvina manages replenishment into FM DC only</div></div>
+      <div class="li"><div class="dot dp"></div><div>Inbound: carton / pallet from My Phuoc or factory</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">📤 ASIAvina Process</div>
+      <div class="li"><div class="dot dp"></div><div>Forecast demand → send replenishment PO to FM DC</div></div>
+      <div class="li"><div class="dot dp"></div><div>Monitor FM DC stock via API / portal daily</div></div>
+      <div class="li"><div class="dot dp"></div><div>Trigger restock when FM stock falls below threshold</div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">👷 Staffing (3PL-managed)</div>
+      <div class="li"><div class="dot dp"></div><div>FM Logistic manages all WH operations</div></div>
+      <div class="li"><div class="dot do"></div><div>Mega Sale: pre-build FM DC stock <strong>5–7 days ahead</strong></div></div>
+    </div>
+    <div class="wh-sec">
+      <div class="wh-sec-title">🛡 Stock Visibility Rule</div>
+      <div class="li"><div class="dot dr"></div><div>SKU stock → 0 at FM DC: <strong>hide listing only in North/North Central</strong> coverage zone</div></div>
+      <div class="li"><div class="dot dw"></div><div>Southern nodes (VL, Boxme) unaffected — listing stays live</div></div>
+    </div>
+  </div>
+
+</div><!-- end wh-grid -->
+
+<!-- ══════════════════════════════════════
+     MEGA SALE ALERT PROTOCOL
+     ══════════════════════════════════════ -->
+<div class="sec-title">Phase 2 — Mega Sale Demand Surge Alert Protocol (B2C Nodes Only — My Phuoc Excluded)</div>
+
+<div class="mega-wrap">
+  <div class="mega-box">
+    <div class="mega-title">⚡ Mega Sale Preparation Workflow — Triggered 5–7 Days Before Event (11/11 · 12/12)</div>
+    <div class="mega-grid">
+
+      <div>
+        <div class="mega-col-title">Step 1 — Forecast & Stock Assessment</div>
+        <div class="mega-item"><span class="mstep">S1a</span><span>OMS detects Mega Sale event flag from marketplace calendar (Shopee, Lazada, Tiki)</span></div>
+        <div class="mega-item"><span class="mstep">S1b</span><span>System applies <strong>10x demand multiplier</strong> to B2C SKU forecast for event days</span></div>
+        <div class="mega-item"><span class="mstep">S1c</span><span>Calculate projected stock level at <strong>Vinh Loc, Boxme, FM DC</strong> at T+1, T+3, T+7 days</span></div>
+        <div class="mega-item"><span class="mstep">S1d</span><span>Compare projected stock vs ROP and SS thresholds per node per SKU</span></div>
+        <div class="mega-item"><span class="mstep">S1e</span><span>Flag any SKU/node combination where projected stock falls below SS within event window</span></div>
+      </div>
+
+      <div class="mega-div"></div>
+
+      <div>
+        <div class="mega-col-title">Step 2 — Alert & Response Actions (5–7 days before event)</div>
+        <div class="mega-item"><span class="mstep">S2a</span><span><strong>🟡 WATCH alert:</strong> Notify replenishment planner → prepare PO, allow inbound LT 3 days</span></div>
+        <div class="mega-item"><span class="mstep">S2b</span><span><strong>🟠 CRITICAL alert:</strong> Immediately contact ASIAvina supplier → request <strong>accelerated delivery schedule</strong> or <strong>increased PO quantity</strong></span></div>
+        <div class="mega-item"><span class="mstep">S2c</span><span><strong>Boxme / FM DC:</strong> Pre-agree <strong>surge capacity</strong> (extra staff, extended hours) with 3PL partner via SLA amendment</span></div>
+        <div class="mega-item"><span class="mstep">S2d</span><span><strong>Vinh Loc:</strong> Book extra 3PL carrier capacity (GHTK, GHN) for MRD/SCC routes in advance</span></div>
+        <div class="mega-item"><span class="mstep">S2e</span><span>Pre-stage <strong>AX SKU inventory</strong> in pick zones at Vinh Loc, Boxme, FM DC — ready for wave 1</span></div>
+      </div>
+
+      <div class="mega-div"></div>
+
+      <div>
+        <div class="mega-col-title">Step 3 — During Event Execution</div>
+        <div class="mega-item"><span class="mstep">S3a</span><span>Real-time stock monitoring every <strong>30 minutes</strong> across Vinh Loc, Boxme, FM DC</span></div>
+        <div class="mega-item"><span class="mstep">S3b</span><span>If any node hits CRITICAL → auto-trigger <strong>inter-node transfer</strong> (Vinh Loc ↔ Boxme via small van)</span></div>
+        <div class="mega-item"><span class="mstep">S3c</span><span>Wave release every <strong>2h</strong> at Vinh Loc · every <strong>1h</strong> at Boxme during peak hours</span></div>
+        <div class="mega-item"><span class="mstep">S3d</span><span>If stock hits 0 at a node: <strong>hide SKU listing only in that node's coverage zone</strong> — other zones stay live</span></div>
+        <div class="mega-item"><span class="mstep">S3e</span><span>CS team on standby to proactively update delayed orders before ETA deadline on marketplace</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     PHASE 3 — STOCK STATUS
+     ══════════════════════════ -->
+<div class="sec-title">Phase 3 — Stock Status Matrix & Response Actions per Node</div>
+
+<div class="status-grid">
+
+  <div class="status-col s-green">
+    <div class="status-hd">🟢 GREEN — HEALTHY<br><small style="font-weight:400;font-size:10px">Stock &gt; ROP</small></div>
+    <div class="status-body">
+      <div class="status-sub">My Phuoc (B2B)</div>
+      <div class="li"><div class="dot dg"></div><div>Process orders per PO schedule · Weekly stock review</div></div>
+      <div class="status-sub">Boxme Tan Binh</div>
+      <div class="li"><div class="dot dg"></div><div>Process 2–4h waves normally · Release on schedule</div></div>
+      <div class="status-sub">Vinh Loc</div>
+      <div class="li"><div class="dot dg"></div><div>HCMC 2–4h + MRD/SCC 1–2 day orders processed normally</div></div>
+      <div class="status-sub">FM Logistic DC</div>
+      <div class="li"><div class="dot dg"></div><div>Monitor FM stock via portal · No action needed</div></div>
+      <div class="li"><div class="dot dg"></div><div>FM fulfils North/North Central orders autonomously</div></div>
+    </div>
+  </div>
+
+  <div class="status-col s-yellow">
+    <div class="status-hd">🟡 YELLOW — WATCH<br><small style="font-weight:400;font-size:10px">SS &lt; Stock ≤ ROP</small></div>
+    <div class="status-body">
+      <div class="status-sub">My Phuoc (B2B)</div>
+      <div class="li"><div class="dot dy"></div><div>Alert planner <strong>within 24h</strong> · Prepare replenishment PO</div></div>
+      <div class="status-sub">Boxme Tan Binh</div>
+      <div class="li"><div class="dot dy"></div><div>Alert ASIAvina inventory team <strong>within 4h</strong></div></div>
+      <div class="li"><div class="dot dy"></div><div>Pre-trigger transfer from Vinh Loc · Continue processing</div></div>
+      <div class="status-sub">Vinh Loc</div>
+      <div class="li"><div class="dot dy"></div><div>Alert <strong>within 4h</strong> · Pre-trigger replenishment PO</div></div>
+      <div class="li"><div class="dot dy"></div><div>Prioritize HCMC 2–4h orders over MRD/SCC</div></div>
+      <div class="status-sub">FM Logistic DC</div>
+      <div class="li"><div class="dot dy"></div><div>Create replenishment PO to FM DC <strong>immediately</strong></div></div>
+      <div class="li"><div class="dot dy"></div><div>FM replenishment LT: 3–5 days — act early</div></div>
+    </div>
+  </div>
+
+  <div class="status-col s-orange">
+    <div class="status-hd">🟠 ORANGE — CRITICAL<br><small style="font-weight:400;font-size:10px">Stock ≤ SS</small></div>
+    <div class="status-body">
+      <div class="status-sub">My Phuoc (B2B)</div>
+      <div class="li"><div class="dot do"></div><div>Fulfill Key Account / committed PO only</div></div>
+      <div class="li"><div class="dot dr"></div><div>Do NOT transfer stock to B2C nodes</div></div>
+      <div class="li"><div class="dot do"></div><div>Emergency PO to ASIAvina <strong>within 2h</strong></div></div>
+      <div class="status-sub">Boxme Tan Binh</div>
+      <div class="li"><div class="dot do"></div><div>Prioritize confirmed 2–4h orders · Urgent transfer from Vinh Loc <strong>within 30 min</strong></div></div>
+      <div class="li"><div class="dot dr"></div><div>New orders: update ETA → push to next wave</div></div>
+      <div class="status-sub">Vinh Loc</div>
+      <div class="li"><div class="dot do"></div><div>HCMC 2–4h orders first · Transfer from My Phuoc <strong>within 2h</strong></div></div>
+      <div class="li"><div class="dot dr"></div><div>MRD/SCC: proactively update carrier ETA</div></div>
+      <div class="status-sub">FM Logistic DC</div>
+      <div class="li"><div class="dot do"></div><div>FM fulfils remaining in-stock orders</div></div>
+      <div class="li"><div class="dot do"></div><div>ASIAvina sends emergency replenishment <strong>immediately</strong></div></div>
+    </div>
+  </div>
+
+  <div class="status-col s-red">
+    <div class="status-hd">🔴 RED — STOCKOUT<br><small style="font-weight:400;font-size:10px">Stock = 0</small></div>
+    <div class="status-body">
+      <div class="status-sub">My Phuoc (B2B)</div>
+      <div class="li"><div class="dot dr"></div><div>Suspend new B2B orders for affected SKU</div></div>
+      <div class="li"><div class="dot dr"></div><div>CS notifies all impacted B2B customers <strong>within 1h</strong></div></div>
+      <div class="li"><div class="dot dr"></div><div>Escalate to Supply Chain Director</div></div>
+      <div class="status-sub">Boxme Tan Binh</div>
+      <div class="li"><div class="dot dr"></div><div>Transfer from Vinh Loc immediately</div></div>
+      <div class="li"><div class="dot dr"></div><div><strong>Hide SKU listing in HCMC inner city zone only</strong></div></div>
+      <div class="li"><div class="dot dr"></div><div>VL & FM listings remain live — unaffected</div></div>
+      <div class="status-sub">Vinh Loc</div>
+      <div class="li"><div class="dot dr"></div><div>Transfer from My Phuoc within 1h (B2C use only)</div></div>
+      <div class="li"><div class="dot dr"></div><div><strong>Hide SKU listing in VL coverage zone only</strong> (HCMC-VL, MRD, SCC)</div></div>
+      <div class="li"><div class="dot dr"></div><div>Boxme & FM listings remain live</div></div>
+      <div class="status-sub">FM Logistic DC</div>
+      <div class="li"><div class="dot dr"></div><div>ASIAvina sends emergency shipment to FM DC <strong>within 24h</strong></div></div>
+      <div class="li"><div class="dot dr"></div><div><strong>Hide SKU listing in North / North Central zone only</strong></div></div>
+      <div class="li"><div class="dot dr"></div><div>VL & Boxme listings remain live</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════
+     PHASE 4 — PRIORITY RULES
+     ══════════════════════════ -->
+<div class="sec-title">Phase 4 — SLA Priority Rules per Node</div>
+
+<div class="pri-grid">
+
+  <div class="pri-col pri-mp">
+    <div class="pri-col-title">🏭 My Phuoc — B2B Order Priority</div>
+    <div class="pri-item"><span class="pnum pn-mp">1</span><span><strong>Key Account / VIP B2B</strong> with today's PO commitment — zero delay tolerated</span></div>
+    <div class="pri-item"><span class="pnum pn-mp">2</span><span><strong>Modern Trade</strong> (TGDD, Nguyen Kim...) — SLA penalty clause if late</span></div>
+    <div class="pri-item"><span class="pnum pn-mp">3</span><span><strong>Large Distributors</strong> (Cao Phong, TPT...) — orders typically &gt;20 CBM</span></div>
+    <div class="pri-item"><span class="pnum pn-mp">4</span><span><strong>Regular Traditional Trade B2B</strong> — partial or 1-day delay acceptable</span></div>
+    <div class="pri-item"><span class="pnum pn-mp">5</span><span><strong>B2B distant provinces</strong> — flexible scheduling, fewer constraints</span></div>
+  </div>
+
+  <div class="pri-col pri-bx">
+    <div class="pri-col-title">🟢 Boxme Tan Binh — B2C Priority</div>
+    <div class="pri-item"><span class="pnum pn-bx">1</span><span><strong>Confirmed 2h express orders</strong> — process immediately, cannot be deferred</span></div>
+    <div class="pri-item"><span class="pnum pn-bx">2</span><span><strong>Active 2–4h window orders</strong> — include in current or nearest wave</span></div>
+    <div class="pri-item"><span class="pnum pn-bx">3</span><span><strong>Overflow from Vinh Loc</strong> (VL cannot serve in 2–4h) — maintain original SLA</span></div>
+    <div class="pri-item"><span class="pnum pn-bx">4</span><span><strong>Mega Sale wave orders</strong> — strict FIFO by confirmation timestamp</span></div>
+    <div class="pri-item"><span class="pnum pn-bx">5</span><span><strong>Delayed orders from prior wave</strong> — first in next wave, update ETA immediately</span></div>
+  </div>
+
+  <div class="pri-col pri-vl">
+    <div class="pri-col-title">🟡 Vinh Loc — B2C Priority</div>
+    <div class="pri-item"><span class="pnum pn-vl">1</span><span><strong>HCMC own customers — 2–4h window</strong> — highest priority at Vinh Loc</span></div>
+    <div class="pri-item"><span class="pnum pn-vl">2</span><span><strong>HCMC cannot achieve 2–4h</strong> → transfer to Boxme; VL focuses on MRD/SCC</span></div>
+    <div class="pri-item"><span class="pnum pn-vl">3</span><span><strong>MRD — 1-day SLA</strong> — release in early morning wave for long-haul truck</span></div>
+    <div class="pri-item"><span class="pnum pn-vl">4</span><span><strong>South Central Coast — 1–2 days</strong> — consolidate by province</span></div>
+    <div class="pri-item"><span class="pnum pn-vl">5</span><span><strong>Remote SCC provinces</strong> — ETA 2 days, handover long-distance 3PL</span></div>
+  </div>
+
+  <div class="pri-col pri-fm">
+    <div class="pri-col-title">🟣 FM Logistic DC — B2C Priority</div>
+    <div class="pri-item"><span class="pnum pn-fm">1</span><span><strong>On-time replenishment to FM DC</strong> — stockout here directly impacts Northern GMV</span></div>
+    <div class="pri-item"><span class="pnum pn-fm">2</span><span><strong>Pre-build stock 5–7 days before Mega Sale</strong> — Northern 12.3% + North Central 12.66% of total orders</span></div>
+    <div class="pri-item"><span class="pnum pn-fm">3</span><span><strong>Daily FM stock monitoring</strong> via portal/API — trigger restock below threshold</span></div>
+    <div class="pri-item"><span class="pnum pn-fm">4</span><span><strong>In-FM orders:</strong> FM Logistic handles fulfillment; ASIAvina monitors return rate and ratings</span></div>
+    <div class="pri-item"><span class="pnum pn-fm">5</span><span><strong>FM SKU mix:</strong> send AX SKUs only — avoid slow-moving stock build-up at 3PL</span></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════
+     PHASE 5 — ESCALATION
+     ══════════════════════════ -->
+<div class="sec-title">Phase 5 — Escalation Matrix (Mega Sale 10x Surge / Stockout Crisis)</div>
+
+<div class="esc-grid">
+  <div class="esc-card">
+    <div class="esc-card-title">L1 — Inventory Rebalance (30–60 min)</div>
+    <div class="esc-item"><span class="lbadge">L1</span><span>OMS auto-triggers transfer between B2C nodes via small van / motorbike</span></div>
+    <div class="esc-item"><span class="lbadge">L1</span><span>Transfer chain: Boxme ← Vinh Loc · FM DC replenished separately</span></div>
+    <div class="esc-item"><span class="lbadge">L1</span><span>My Phuoc B2B stock is <strong>ring-fenced</strong> — not used for B2C transfer</span></div>
+  </div>
+  <div class="esc-card">
+    <div class="esc-card-title">L2 — Partial Fulfillment (1–2 hours)</div>
+    <div class="esc-item"><span class="lbadge">L2</span><span>Ship available stock first; remaining qty in next wave</span></div>
+    <div class="esc-item"><span class="lbadge">L2</span><span>OMS auto-splits shipment record, updates tracking on marketplace</span></div>
+    <div class="esc-item"><span class="lbadge">L2</span><span>B2B: partial only if PO contract allows — otherwise hold for full shipment</span></div>
+  </div>
+  <div class="esc-card">
+    <div class="esc-card-title">L3 — Backorder + ETA Update (immediately)</div>
+    <div class="esc-item"><span class="lbadge">L3</span><span>Create backorder in WMS → assign realistic ETA</span></div>
+    <div class="esc-item"><span class="lbadge">L3</span><span>Push API to update ETA on Shopee/Lazada/Tiki <strong>before platform deadline</strong></span></div>
+    <div class="esc-item"><span class="lbadge">L3</span><span>CS proactively notifies B2B Key Accounts within 30 minutes</span></div>
+  </div>
+  <div class="esc-card">
+    <div class="esc-card-title">L4 — Emergency Replenishment (2–4 hours)</div>
+    <div class="esc-item"><span class="lbadge">L4</span><span>Emergency PO to ASIAvina supplier — inbound LT 3 days</span></div>
+    <div class="esc-item"><span class="lbadge">L4</span><span>May use up to 30% of B2C Safety Stock buffer (from 13,496 pcs total AX SS)</span></div>
+    <div class="esc-item"><span class="lbadge">L4</span><span>Escalate to Supply Chain Director — authorize pre-build for next day</span></div>
+  </div>
+</div>
+
+</body>
+</html>
